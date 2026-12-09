@@ -10,6 +10,11 @@ from app.rooms import MAX_PLAYERS, RoomError, RoomManager
 from app.spelling import cities
 
 EMPTY_ROOM_TTL_SECONDS = 120  # grace period so a page reload doesn't lose the room
+# The client pings every 15 s. A phone that sleeps or switches networks can leave
+# a dead socket that never closes: without this the player kept a frozen board
+# (both people saw "it's your partner's turn") and could not reconnect because
+# their old connection still held the name.
+IDLE_TIMEOUT_SECONDS = 45
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -73,12 +78,15 @@ async def room_socket(ws: WebSocket, code: str, name: str = ""):
     player = name.strip()[:20]
     try:
         while True:
-            msg = await ws.receive_json()
+            msg = await asyncio.wait_for(ws.receive_json(), IDLE_TIMEOUT_SECONDS)
+            if isinstance(msg, dict) and msg.get("type") == "ping":
+                await ws.send_json({"type": "pong"})
+                continue
             try:
                 await room.handle(player, msg)
             except RoomError as exc:
                 await ws.send_json({"type": "error", "message": str(exc)})
-    except (WebSocketDisconnect, ValueError):
+    except (WebSocketDisconnect, ValueError, asyncio.TimeoutError):
         pass
     finally:
         await room.leave(player)

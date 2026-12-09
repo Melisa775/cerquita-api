@@ -30,3 +30,11 @@ def test_unknown_room():
     assert client.get("/api/rooms/ZZZZZ").status_code == 404
     with client.websocket_connect("/ws/ZZZZZ?name=Ana") as ws:
         assert ws.receive_json()["fatal"] is True
+
+
+def test_ping_gets_a_pong_without_touching_the_room():
+    code = client.post("/api/rooms").json()["code"]
+    with client.websocket_connect(f"/ws/{code}?name=Ana") as ws:
+        assert ws.receive_json()["type"] == "room_state"
+        ws.send_json({"type": "ping"})
+        assert ws.receive_json() == {"type": "pong"}
