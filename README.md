@@ -78,6 +78,7 @@ Client → server:
 { "type": "start_game", "game": "crosswords", "check": true }   // check: validate against the dictionary
 { "type": "start_game", "game": "una", "goal": 0, "stacking": false }   // goal: 0 (single hand) | 200 | 500
 { "type": "start_game", "game": "golf", "holes": 9 }   // 3 | 6 | 9 holes
+{ "type": "start_game", "game": "lovi", "rounds": 8, "level": "normal" }   // 1-10 cards; normal | hard
 { "type": "start_game", "game": "colonos", "goal": 10, "friendly": false }   // goal 8 | 10; friendly: friendly robber
 { "type": "start_game", "game": "mazmorras", "adventure": "cripta", "dm": "auto", "companions": 1 }   // cripta | cueva; dm: "auto" or a player's name; 0-4 bot companions
 { "type": "start_game", "game": "deeper", "start": "icebreaker", "wildcards": true, "letter": true }   // icebreaker | deep | deeper; letter: closing letter
@@ -175,6 +176,9 @@ Client → server:
 { "type": "gf_aim", "angle": 1.57, "power": 0.6 }    // relayed to the partner, doesn't change state
 { "type": "gf_shoot", "angle": 1.57, "power": 0.6 }  // angle in radians; power from 0 to 1
 
+// ¡Lo vi! (everyone at once)
+{ "type": "lv_tap", "id": 17 }   // a picture on the board; a wrong one freezes you for a moment
+
 // Colonos
 { "type": "co_place", "target": 12 }                       // initial placement: settlement vertex or road edge
 { "type": "co_roll" }  { "type": "co_end" }
@@ -269,6 +273,8 @@ app/
   games/golf.py    Mini golf: turns, strokes and scorecard
   games/golf_physics.py Mini golf physics (bounces, sand, water, slopes, portals)
   games/golf_courses.py The nine holes
+  games/lovi.py    ¡Lo vi!: board of pictures, "find" and "group" missions, taps, freezing and cards won
+  games/lovi_data.py ¡Lo vi! pictures (emoji) with their names and groups
   games/colonos.py Colonos: island geometry, placement, production, robber, trading, cards and awards
   games/mazmorras.py Mazmorras: party, exploring, checks, turn-based fights, levels and the DM's tools
   games/mazmorras_data.py Mazmorras classes, monsters and the two adventures
